@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AKsor — Presenças com QR e relatórios em tempo real</title>
+<meta name="description" content="AKsor registra presenças com QR, gera relatórios e exporta para CSV/PDF. Rápido, bonito e pensado para eventos, treinamentos e workshops.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#5b7cfa">
+<meta property="og:title" content="AKsor — Presenças com QR e relatórios em tempo real">
+<meta property="og:description" content="Registre com QR, meça presença e gere relatórios lindos em um clique.">
+<meta property="og:image" content="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1600&auto=format&fit=crop">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg: radial-gradient(1200px 800px at 20% -10%, #e8efff 0%, #f8faff 35%, #ffffff 70%);
+  --bg-dark: radial-gradient(1200px 800px at 20% -10%, #0e1324 0%, #0b1020 40%, #070c19 100%);
+  --glass: rgba(255,255,255,.78);
+  --glass-strong: rgba(255,255,255,.86);
+  --glass-dark: rgba(17,25,40,.65);
+  --text:#0f172a; --muted:#6b7280; --border:#e7ebf7;
+  --primary:#5b7cfa; --primary600:#4556f4; --accent:#55e1ff; --ok:#22c55e;
+  --shadow: 0 30px 80px rgba(18,34,84,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root[data-theme="auto"], :root[data-theme="dark"]{
+    --bg: var(--bg-dark); --glass: var(--glass-dark); --glass-strong: rgba(17,25,40,.78);
+    --text:#e6edf3; --muted:#aab6c8; --border: rgba(255,255,255,.08);
+    --shadow: 0 40px 100px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg) fixed;color:var(--text);line-height:1.55}
+
+/* Header */
+.container{max-width:1200px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--border);
+  backdrop-filter:saturate(140%) blur(10px);
+  background:linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.55))}
+:root[data-theme="dark"] header{background:linear-gradient(180deg, rgba(17,25,40,.7), rgba(17,25,40,.45))}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.logo{width:30px;height:30px;border-radius:12px;display:grid;place-items:center;color:#fff;
+  background:conic-gradient(from 180deg, #5b7cfa, #55e1ff, #5b7cfa);
+  box-shadow:0 10px 22px rgba(67,86,244,.28)}
+nav ul{display:flex;gap:16px;list-style:none;margin:0;padding:0}
+nav a{color:var(--text);text-decoration:none;font-weight:600;padding:8px 10px;border-radius:10px}
+nav a:hover{background:rgba(91,124,250,.15)}
+.cta{display:flex;gap:10px;align-items:center}
+.btn{border:1px solid var(--border);background:var(--glass);padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+.btn-primary{background:linear-gradient(135deg,#5b7cfa,#4556f4);color:#fff;border:0}
+.btn-ghost{background:transparent;box-shadow:none}
+.btn-small{padding:8px 12px;font-weight:600}
+
+/* FAQ */
+.faq{display:grid;gap:10px}
+.q{border:1px solid var(--border);background:var(--glass);border-radius:12px}
+.q summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none}
+.q summary::-webkit-details-marker{display:none}
+.q div{padding:0 14px 14px;color:var(--muted)}
+
+/* Mobile menu */
+.burger{display:none}
+@media (max-width:900px){
+  nav ul{display:none}
+  .burger{display:inline-flex}
+  .mobile{position:fixed;inset:64px 0 auto 0;display:none;background:var(--glass);backdrop-filter:blur(10px);border-top:1px solid var(--border);z-index:30}
+  .mobile.open{display:block}
+  .mobile a{display:block;padding:14px 22px;border-bottom:1px solid var(--border)}
+}
+
+/* Hero */
+.hero{padding:56px 0 24px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+@media (max-width:1000px){.hero-grid{grid-template-columns:1fr}}
+.kicker{display:inline-flex;gap:8px;align-items:center;background:rgba(91,124,250,.12);
+  border:1px dashed rgba(91,124,250,.35);color:var(--muted);padding:6px 10px;border-radius:999px;font-size:12px}
+h1{font-size:46px;line-height:1.1;margin:.4em 0 .3em;font-weight:900}
+.lead{font-size:18px;color:var(--muted);max-width:56ch}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* Mockup card */
+.mock{border:1px solid var(--border);background:var(--glass-strong);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.mock-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border);font-weight:700}
+.mock-body{padding:16px}
+.img{width:100%;height:320px;border-radius:14px;background:linear-gradient(135deg, rgba(91,124,250,.25), rgba(85,225,255,.25)), url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1400&auto=format&fit=crop') center/cover no-repeat;}
+
+/* Logos */
+.logos{display:grid;grid-auto-flow:column;gap:26px;align-items:center;justify-content:space-between;opacity:.7;margin:28px 0}
+@media (max-width:800px){.logos{grid-auto-flow:row;justify-items:center;gap:14px}}
+
+/* Features */
+.section{padding:38px 0}
+.title{font-size:28px;font-weight:900;margin:0 0 12px}
+.subtitle{color:var(--muted);margin:0 0 22px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:900px){.grid-3{grid-template-columns:1fr}}
+.feat{border:1px solid var(--border);background:var(--glass);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:grid;gap:6px}
+.feat-icon{font-size:22px}
+.feat h3{margin:0;font-size:16px}
+.feat p{margin:0;color:var(--muted);font-size:14px}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:900px){.steps{grid-template-columns:1fr}}
+.step{border:1px dashed var(--border);background:var(--glass);border-radius:16px;padding:16px}
+.step strong{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.step strong .num{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#5b7cfa,#4556f4);color:#fff;font-weight:800}
+
+/* Screens */
+.screens{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+@media (max-width:1000px){.screens{grid-template-columns:1fr}}
+.ss{border:1px solid var(--border);background:var(--glass);border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+.ph{height:260px;border-radius:10px;background:linear-gradient(135deg, rgba(91,124,250,.25), rgba(85,225,255,.25)), url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1400&auto=format&fit=crop') center/cover}
+
+/* About (Team) */
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:900px){.team{grid-template-columns:1fr}}
+.person{border:1px solid var(--border);background:var(--glass);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center}
+.av{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#5b7cfa,#55e1ff)}
+
+/* CTA strip */
+.ctastrip{margin:38px 0;border:1px solid var(--border);background:var(--glass-strong);
+  border-radius:18px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:var(--shadow)}
+@media (max-width:800px){.ctastrip{flex-direction:column;align-items:flex-start}}
+
+/* Footer */
+footer{padding:28px 0;color:var(--muted);border-top:1px solid var(--border);margin-top:38px}
+
+/* Scrollbars */
+::-webkit-scrollbar{height:10px;width:10px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#cfd6ff,#e6ecff);border-radius:10px;border:2px solid rgba(255,255,255,.7)}
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#39406a,#2b335a);border-color:transparent}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <div class="brand"><div class="logo">⚡</div> AKsor</div>
+    <nav>
+      <ul>
+        <li><a href="#features">Recursos</a></li>
+        <li><a href="#como">Como funciona</a></li>
+        <li><a href="#screens">Telas</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#aboutus">Sobre Nós</a></li>
+      </ul>
+    </nav>
+    <div class="cta">
+      <button class="btn btn-ghost btn-small" id="themeToggle">🌓 Tema</button>
+      <a class="btn btn-ghost btn-small" href="#" id="entrarBtn">Entrar</a>
+      <a class="btn btn-primary btn-small" href="#" id="demoBtn">Testar demo</a>
+      <button class="btn btn-ghost burger" id="burger">☰</button>
+    </div>
+  </div>
+  <div class="mobile" id="mobileMenu">
+    <a href="#features">Recursos</a>
+    <a href="#como">Como funciona</a>
+    <a href="#screens">Telas</a>
+    <a href="#faq">FAQ</a>
+    <a href="#aboutus">Sobre Nós</a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="kicker">Registrar · Medir · Exportar</span>
+        <h1>Presenças com QR e <br>relatórios lindos em um clique</h1>
+        <p class="lead">
+          O AKsor simplifica a presença em <strong>eventos, treinamentos e workshops</strong>:
+          QR rotativo seguro, painel ao vivo e exportação CSV/PDF.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#" id="ctaDemo">🚀 Testar demo</a>
+          <a class="btn" href="#features">Ver recursos</a>
+        </div>
+        <div class="logos">
+          <span>🔹 Universidades</span>
+          <span>🔸 Empresas</span>
+          <span>🔹 Eventos Tech</span>
+          <span>🔸 Workshops</span>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-head">Painel de Relatórios <span class="kicker">CSV / PDF</span></div>
+        <div class="mock-body">
+          <div class="img" aria-label="captura do painel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="container">
+      <h2 class="title">Por que AKsor?</h2>
+      <p class="subtitle">Feito para admins e participantes: rápido, claro e seguro.</p>
+      <div class="grid-3">
+        <article class="feat">
+          <div class="feat-icon">📱</div>
+          <h3>QR rotativo seguro</h3>
+          <p>Tokens que mudam em intervalo personalizável (de 10 em 10 s: 10, 20, 30, 40…). Evita prints e reuso.</p>
+        </article>
+        <article class="feat">
+          <div class="feat-icon">📊</div>
+          <h3>Relatórios instantâneos</h3>
+          <p>Ordenação e exportação para CSV / impressão em PDF.</p>
+        </article>
+        <article class="feat">
+          <div class="feat-icon">⏱️</div>
+          <h3>Painel ao vivo</h3>
+          <p>Acompanhe entradas em tempo real</p>
+        </article>
+        <article class="feat">
+          <div class="feat-icon">⚡</div>
+          <h3>Rápido e leve</h3>
+          <p>Chegou, validou, entrou — sem filas.</p>
+        </article>
+        <article class="feat">
+          <div class="feat-icon">🧩</div>
+          <h3>Flexível</h3>
+          <p>Perfeito para auditórios, salas, feiras e capacitações internas.</p>
+        </article>
+        <article class="feat">
+          <div class="feat-icon">☁️</div>
+          <h3>Sem instalação</h3>
+          <p>Roda direto no navegador — só abrir e usar.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section class="section" id="como">
+    <div class="container">
+      <h2 class="title">Como funciona</h2>
+      <p class="subtitle">Três passos para aposentar a planilha de presença.</p>
+      <div class="steps">
+        <div class="step">
+          <strong><span class="num">1</span> Crie seu evento</strong>
+          <p>Defina data, local e capacidade. Tudo em menos de 1 minuto.</p>
+        </div>
+        <div class="step">
+          <strong><span class="num">2</span> Mostre o QR</strong>
+          <p>Projete ou imprima o QR rotativo.</p>
+        </div>
+        <div class="step">
+          <strong><span class="num">3</span> Veja os relatórios</strong>
+          <p>Filtre por status, exporte CSV e compartilhe resultados na hora.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELAS -->
+  <section class="section" id="screens">
+    <div class="container">
+      <h2 class="title">Telas</h2>
+      <p class="subtitle">Um olhar no QR e no módulo de relatórios.</p>
+      <div class="screens">
+        <div class="ss">
+          <h3>Gerar QR</h3>
+          <div class="ph" aria-label="mock QR"></div>
+        </div>
+        <div class="ss">
+          <h3>Relatórios</h3>
+          <div class="ph" style="background-image:linear-gradient(135deg, rgba(91,124,250,.25), rgba(85,225,255,.25)), url('https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?q=80&w=1400&auto=format&fit=crop');" aria-label="mock reports"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="container">
+      <h2 class="title">Perguntas frequentes</h2>
+      <div class="faq">
+        <details class="q">
+          <summary>Preciso de um app no celular?</summary>
+          <div>Não. Basta a câmera/leitor QR.</div>
+        </details>
+        <details class="q">
+          <summary>Posso exportar os dados?</summary>
+          <div>Sim. CSV em um clique e visual amigável para imprimir em PDF.</div>
+        </details>
+        <details class="q">
+          <summary>Como o QR é protegido?</summary>
+          <div>O QR renova automaticamente no intervalo que você definir — de 10 em 10 segundos (ex.: 10 s, 20 s, 30 s, 40 s). Prints antigos não funcionam.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SOBRE NÓS -->
+  <section class="section" id="aboutus">
+    <div class="container">
+      <h2 class="title">Sobre Nós</h2>
+      <p class="subtitle">
+        O AKsor é desenvolvido por um grupo de estudantes da<strong>Universidade Descomplica UniAmérica no curso Engenharia de Software</strong>.
+        Projeto acadêmico focado em presença com QR, performance e boas práticas.
+      </p>
+
+      <div class="team">
+        <div class="person">
+          <div class="av" aria-hidden="true">PS</div>
+          <div>
+            <strong>Pedro Soares</strong><br>
+            <small class="subtitle">Desenvolvimento & Operações</small>
+          </div>
+        </div>
+
+        <div class="person">
+          <div class="av" aria-hidden="true">JO</div>
+          <div>
+            <strong>Jhonatan Oliveira</strong><br>
+            <small class="subtitle">Backend & Integrações</small>
+          </div>
+        </div>
+
+        <div class="person">
+          <div class="av" aria-hidden="true">MV</div>
+          <div>
+            <strong>Marcelo Nicolas Lujan Villalba</strong><br>
+            <small class="subtitle">Frontend & UX</small>
+          </div>
+        </div>
+
+        <div class="person">
+          <div class="av" aria-hidden="true">A1</div>
+          <div>
+            <strong>Anônimo 1</strong><br>
+            <small class="subtitle">QA & Documentação</small>
+          </div>
+        </div>
+
+        <div class="person">
+          <div class="av" aria-hidden="true">A2</div>
+          <div>
+            <strong>Anônimo 2</strong><br>
+            <small class="subtitle">Dados & Relatórios</small>
+          </div>
+        </div>
+
+        <div class="person">
+          <div class="av" aria-hidden="true">A3</div>
+          <div>
+            <strong>Anônimo 3</strong><br>
+            <small class="subtitle">Pesquisa & Produto</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="container ctastrip" id="contato">
+    <div>
+      <h3 style="margin:0 0 6px">Pronto para modernizar suas presenças?</h3>
+      <div class="subtitle">Ative o AKsor hoje e tenha relatórios prontos em minutos.</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-primary" href="#" id="ctaFinal">Testar demo</a>
+      <a class="btn" href="#" id="ctaEntrar">Entrar</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div>© <span id="y"></span> AKsor. Todos os direitos reservados.</div>
+    <div style="display:flex;gap:12px"></div>
+  </div>
+</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+function setTheme(mode){document.documentElement.setAttribute('data-theme',mode);localStorage.setItem('aksor.theme',mode)}
+setTheme(localStorage.getItem('aksor.theme')||'auto');
+$('#themeToggle').addEventListener('click',()=>{
+  const cur=document.documentElement.getAttribute('data-theme');
+  setTheme(cur==='dark'?'light':cur==='light'?'auto':'dark');
+});
+/* menu mobile */
+const burger=$('#burger'), menu=$('#mobileMenu');
+if(burger){ burger.addEventListener('click',()=>menu.classList.toggle('open')) }
+document.querySelectorAll('#mobileMenu a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('open')));
+/* ano */
+$('#y').textContent=new Date().getFullYear();
+/* CTAs (ajuste os links para sua app real) */
+['#demoBtn','#ctaDemo','#ctaFinal'].forEach(sel=>{
+  const el=document.querySelector(sel);
+  if(el) el.addEventListener('click',e=>{ e.preventDefault(); alert('Conecte este botão à sua demo (ex.: /demo.html)'); });
+});
+['#entrarBtn','#ctaEntrar','#btnStarter','#btnPro'].forEach(sel=>{
+  const el=document.querySelector(sel);
+  if(el) el.addEventListener('click',e=>{ e.preventDefault(); alert('Conecte este botão ao login da sua aplicação.'); });
+});
+</script>
+</body>
+</html>
